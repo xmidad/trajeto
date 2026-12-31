@@ -79,6 +79,8 @@ a{color:var(--sol)}
     <p class="dica">Crie em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Ela fica guardada neste aparelho e só é enviada ao Google.</p>
     <label for="sotaque">Francês</label>
     <select id="sotaque"><option value="do Quebec">Do Quebec</option><option value="da França">Da França</option></select>
+    <label for="lingua">Explicações</label>
+    <select id="lingua"><option value="mistura">Em português</option><option value="frances">Em francês simples (sem trocar de idioma)</option></select>
     <label for="voz">Voz</label>
     <select id="voz"><option>Kore</option><option>Aoede</option><option>Puck</option><option>Charon</option></select>
     <label for="pausa">Quanto esperar quando você faz uma pausa</label>
@@ -120,7 +122,7 @@ let notas = ler('notas', []), temas = ler('temas', []);
 AULAS.forEach(([t], i) => $('aula').add(new Option(`${i + 1}. ${t}`, i)));
 $('aula').value = Math.min(ler('aula', 0), AULAS.length - 1);
 $('aula').onchange = () => gravar('aula', +$('aula').value);
-const padrao = { chave: '', sotaque: 'do Quebec', voz: 'Kore', pausa: '900', modelo: 'gemini-live-1' };
+const padrao = { chave: '', sotaque: 'do Quebec', lingua: 'mistura', voz: 'Kore', pausa: '900', modelo: 'gemini-live-1' };
 for (const k in padrao) {
   $(k).value = ler(k, padrao[k]);
   if ($(k).tagName === 'SELECT' && $(k).selectedIndex < 0) $(k).value = padrao[k];
@@ -152,12 +154,22 @@ $('copia').onclick = async () => {
 let detalhado = false;
 const TEXTO_MODO = d => d ? 'Modo "explica mais": pode usar até cinco frases, com o porquê e um exemplo.'
                           : 'Modo rápido: uma ou duas frases curtas. Pergunta de sim ou não: responda só "sim" ou "não" e a forma correta.';
+const IDIOMA = {
+  mistura: 'Conduza a aula em francês simples e claro. Use português do Brasil só para explicar erros e regras.',
+  frances: 'Fale somente em francês, simples e claro, também nas explicações. Use português apenas se o aluno disser "em português", e volte ao francês logo depois.'
+};
 function instrucoes() {
   const [titulo, conteudo] = AULAS[+$('aula').value];
   const rever = notas.slice(-15).map(n => `- ${n.certo} (${n.nota})`).join('\n');
   return `Você é um professor particular de francês, só por voz. O aluno é brasileiro, de nível intermediário, e está no trajeto do trabalho. Ele entende bastante, mas erra gramática e vocabulário porque adivinha pelo português.
 
-Use o francês ${$('sotaque').value}. Fale francês simples e claro; use português do Brasil para explicar erros. Mantenha a mesma voz e o mesmo tom nos dois idiomas.
+${IDIOMA[$('lingua').value]}
+
+Pronúncia, regra mais importante:
+- Você é um falante nativo de francês, com sotaque ${$('sotaque').value}. Toda palavra francesa sai sempre com fonética francesa nativa: vogais nasais, "r" francês, "u" de "tu", letras finais mudas e ligações. Nunca leia francês com sons do português, nem quando a frase anterior foi em português.
+- Não misture os dois idiomas na mesma frase. Termine a frase em português, faça uma pausa curta e só então diga o exemplo francês, sozinho e completo. Faça outra pausa antes de voltar ao português.
+- Evite citar uma palavra francesa solta no meio do português. Diga uma expressão francesa inteira, separada.
+- Se o aluno disser "pronúncia", repita a última frase francesa devagar, com sotaque nativo.
 
 Regras:
 - ${TEXTO_MODO(detalhado)} O aluno pode trocar de modo durante a aula.
