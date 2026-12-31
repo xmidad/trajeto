@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Trajeto: francês por voz</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trajeto">
+<meta name="theme-color" content="#0c3b8c">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAAYFBMVEX////8/f73+Pvx8/jt8Pbp7fXo7fTi6PHh5/HV3evP2ejBzeK1w9yuvtmoudalt9SdsNGVqs2LosmBmsN2kL9vi7tmhLcdekxTdK5Ia6kyWp4aRpMXRJEVQpEPPY0MO4wLoL34AAABUElEQVR42u3d20oDMRAA0Gytl65Lr1p3a3fz/39ZK9K1UERRMFPOPAQGZuA8ZUgIJL0EjAQNDQ0NDQ0NDf0jdCo0oKF/g86FBTQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDR0aej5Nx9q3EBDQ0ND/ze6uv0iZoWiHyJOROjC0d2qvqum9aZkdHOqr4/pfvGRTUtGL071929ZX6cI6OXZ1j22F41ejw1DblMM9GZseM11PPSuS0HQT5/QTUB0W0VBP48Nj8dl0my7rt2uF0HQ7/BdhDF+jm6GHA4963M8dFv2cWt/CV3ngOhNRPQuIHoyBETPckB0ExE9j4heln7D1F9Ar8JcIUBDQ0NDQ0NDQ0NDQ0NfLTp7TAgNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ3992g/50BfE9oPZ9DQ0NDQ0NDQV4E+ADBsRX7GPEXPAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAAYFBMVEX////8/f73+Pvx8/jt8Pbp7fXo7fTi6PHh5/HV3evP2ejBzeK1w9yuvtmoudalt9SdsNGVqs2LosmBmsN2kL9vi7tmhLcdekxTdK5Ia6kyWp4aRpMXRJEVQpEPPY0MO4wLoL34AAABUElEQVR42u3d20oDMRAA0Gytl65Lr1p3a3fz/39ZK9K1UERRMFPOPAQGZuA8ZUgIJL0EjAQNDQ0NDQ0NDf0jdCo0oKF/g86FBTQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDR0aej5Nx9q3EBDQ0ND/ze6uv0iZoWiHyJOROjC0d2qvqum9aZkdHOqr4/pfvGRTUtGL071929ZX6cI6OXZ1j22F41ejw1DblMM9GZseM11PPSuS0HQT5/QTUB0W0VBP48Nj8dl0my7rt2uF0HQ7/BdhDF+jm6GHA4963M8dFv2cWt/CV3ngOhNRPQuIHoyBETPckB0ExE9j4heln7D1F9Ar8JcIUBDQ0NDQ0NDQ0NDQ0NfLTp7TAgNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ3992g/50BfE9oPZ9DQ0NDQ0NDQV4E+ADBsRX7GPEXPAAAAAElFTkSuQmCC">
+<style>
+/* Visual: placa de rua de Paris. Azul esmaltado, moldura verde, letras brancas. */
+:root{--azul:#0c3b8c;--fundo:#072659;--verde:#1d7a4c;--claro:#fff;--suave:#c9d8f5;--sol:#ffd23f;--erro:#ffb4a8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fundo);color:var(--claro);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+main{max-width:560px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+button,select,input,summary{font:inherit;color:inherit;min-height:48px}
+:focus-visible{outline:3px solid var(--sol);outline-offset:3px}
+.placa{background:var(--azul);border:6px solid var(--verde);outline:2px solid #fff;outline-offset:-10px;border-radius:6px;padding:20px;text-align:center}
+h1{font-size:34px;line-height:1.1;margin:0}
+.placa p{margin:4px 0 0;color:var(--suave)}
+label{display:block;margin-top:16px}
+select,input{display:block;width:100%;margin-top:4px;padding:10px 12px;background:var(--azul);border:1px solid #6f92d6;border-radius:8px;font-size:17px}
+#bola{display:grid;place-items:center;width:min(62vw,240px);aspect-ratio:1;margin:32px auto 16px;border-radius:50%;border:8px solid #fff;background:var(--verde);font-size:26px;font-weight:700;cursor:pointer}
+body[data-e=ouvindo] #bola{background:var(--azul)}
+body[data-e=falando] #bola{background:var(--sol);color:#1b1b1b}
+body[data-e=conectando] #bola{background:#44557a}
+#estado{text-align:center;font-size:19px;margin:0;min-height:1.5em}
+#estado.ruim{color:var(--erro)}
+#legenda{text-align:center;color:var(--suave);min-height:3em;margin:8px 0}
+.linha{display:flex;gap:10px;margin:12px 0}
+.linha button,.simples{flex:1;background:transparent;border:2px solid #9db8ec;border-radius:8px;padding:8px 12px;cursor:pointer}
+.linha button[aria-pressed=true]{background:#fff;color:var(--fundo);border-color:#fff;font-weight:700}
+h2{font-size:21px;margin:32px 0 4px}
+ul{list-style:none;padding:0;margin:0}
+li{padding:12px 0;border-bottom:1px solid #31528f}
+li b{display:block}li s{color:var(--erro)}li small{color:var(--suave);font-size:15px}
+summary{cursor:pointer;padding-top:12px;margin-top:20px;font-weight:700}
+a{color:var(--sol)}
+#bolso{position:fixed;inset:0;z-index:9;background:#000;color:#4a4a4a;display:grid;place-items:center;text-align:center;padding:24px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#bolso.apertando{color:#fff}
+.dica{color:var(--suave);font-size:15px}
+</style>
+</head>
+<body data-e="parado">
+<main>
+  <div class="placa"><h1>Trajeto</h1><p>Seu professor de francês, só por voz</p></div>
+
+  <label for="aula">Aula de hoje</label>
+  <select id="aula"></select>
+
+  <button id="bola">Começar</button>
+  <p id="estado" role="status">Coloque o fone e toque em Começar.</p>
+  <p id="legenda"></p>
+
+  <div class="linha" role="group" aria-label="Tamanho das respostas">
+    <button id="rapido" aria-pressed="true">Rápido</button>
+    <button id="explica" aria-pressed="false">Explica mais</button>
+  </div>
+  <div class="linha" id="emAula" hidden>
+    <button id="fim">Revisar e fechar aula</button>
+    <button id="desliga">Desligar</button>
+  </div>
+  <button class="simples" id="abreBolso" style="width:100%" hidden>Modo bolso: tela preta, toques bloqueados</button>
+
+  <h2>Para revisar</h2>
+  <p class="dica">O professor anota aqui seus erros e palavras novas, e retoma na próxima aula. Fica só neste aparelho.</p>
+  <ul id="notas"></ul>
+  <button class="simples" id="copia" hidden>Copiar lista</button>
+
+  <details id="ajustes">
+    <summary>Ajustes</summary>
+    <label for="chave">Chave da API do Google</label>
+    <input id="chave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole aqui a sua chave">
+    <p class="dica">Crie em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Ela fica guardada neste aparelho e só é enviada ao Google.</p>
+    <label for="sotaque">Francês</label>
+    <select id="sotaque"><option value="do Quebec">Do Quebec</option><option value="da França">Da França</option></select>
+    <label for="voz">Voz</label>
+    <select id="voz"><option>Kore</option><option>Aoede</option><option>Puck</option><option>Charon</option></select>
+    <label for="pausa">Quanto esperar quando você faz uma pausa</label>
+    <select id="pausa"><option value="500">Pouco (resposta mais rápida)</option><option value="900">Médio</option><option value="1600">Bastante (não corta você pensando)</option></select>
+    <label for="modelo">Modelo de voz</label>
+    <select id="modelo"><option>gemini-live-1</option><option>gemini-3.8-live</option></select>
+    <p class="dica">Mudanças valem a partir da próxima vez que você tocar em Começar.</p>
+  </details>
+</main>
+<div id="bolso" hidden><p>Segure 2 segundos para sair</p></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ---------- Aulas: edite ou acrescente à vontade ---------- */
+const AULAS = [
+ ['O "há" do português', `Ação que continua: depuis + presente (J'habite ici depuis deux ans). Ação terminada: il y a + passado (Je suis arrivé il y a deux ans). Peça para traduzir: "Estou esperando o ônibus há dez minutos" (J'attends le bus depuis dix minutes); "Comecei este trabalho há um ano" (J'ai commencé ce travail il y a un an).`],
+ ['Falsos cognatos do dia a dia', `attendre = esperar; entendre = ouvir; demander = pedir ou perguntar; rester = ficar; pourtant = no entanto (portanto é donc); tirer = puxar; subir = sofrer algo; embrasser = beijar.`],
+ ['Gêneros trocados', `Mudam de gênero em relação ao português: le voyage, le message, le garage, un arbre, la voiture, la mer, la dent, la minute. Palavras em -age costumam ser masculinas, com exceções como une image, une page, la plage.`],
+ ['Se eu tivesse', `Si + imparfait, e condicional na outra parte: Si j'avais le temps, je voyagerais plus. Nunca condicional nem subjuntivo logo depois desse si.`],
+ ['Passado com être', `aller, venir, arriver, partir, rester, tomber, naître e os verbos pronominais usam être: je suis allé, je me suis levé. Com être nos verbos de movimento, o particípio concorda com o sujeito: elle est allée.`],
+ ['Ontem eu fiz, antes eu fazia', `Passé composé para fatos concluídos; imparfait para hábito, descrição e ação em curso: Je lisais quand tu as appelé.`],
+ ['Os pronomes y e en', `y substitui à + coisa ou um lugar (J'y vais, J'y pense); en substitui de + coisa ou uma quantidade (J'en ai deux, J'en ai besoin).`],
+ ['Du, de la, des e pas de', `Quantidade indefinida pede artigo: Je bois du café, Je mange de la viande. Na negação vira de: Je ne bois pas de café. Com être não muda: Ce n'est pas du café.`],
+ ['Preposições que enganam', `penser à, rêver de, téléphoner à quelqu'un, demander à quelqu'un de faire, écouter quelque chose sem preposição, jouer au foot mas jouer du piano.`],
+ ['Quando eu chegar, é preciso que', `Futuro depois de quand: Quand j'arriverai, je t'appellerai. Subjuntivo depois de il faut que: Il faut que je parte. Je pense que pede indicativo.`],
+ ['Conversa livre', `Converse sobre o dia do aluno, o trabalho e os planos. Puxe vocabulário novo e corrija cada erro.`],
+ ['Sem limite: o professor escolhe', `Escolha você um tema novo de gramática ou vocabulário, adequado ao nível do aluno e aos erros que ele mais comete. Diga o tema em uma frase e comece.`],
+ ['Sem limite: eu escolho na hora', `Pergunte o que o aluno quer aprender ou qual dúvida quer tirar, e monte a aula em cima da resposta. Ele pode mudar de assunto quando quiser.`]
+];
+const AUTO = AULAS.length - 2;   // depois das aulas prontas, o app segue sempre por aqui
+
+/* ---------- Dados guardados no aparelho ---------- */
+const ler = (k, d) => { try { return JSON.parse(localStorage.getItem('trajeto.' + k)) ?? d } catch { return d } };
+const gravar = (k, v) => { try { localStorage.setItem('trajeto.' + k, JSON.stringify(v)) } catch {} };
+let notas = ler('notas', []), temas = ler('temas', []);
+
+AULAS.forEach(([t], i) => $('aula').add(new Option(`${i + 1}. ${t}`, i)));
+$('aula').value = Math.min(ler('aula', 0), AULAS.length - 1);
+$('aula').onchange = () => gravar('aula', +$('aula').value);
+const padrao = { chave: '', sotaque: 'do Quebec', voz: 'Kore', pausa: '900', modelo: 'gemini-live-1' };
+for (const k in padrao) {
+  $(k).value = ler(k, padrao[k]);
+  if ($(k).tagName === 'SELECT' && $(k).selectedIndex < 0) $(k).value = padrao[k];
+  $(k).oninput = $(k).onchange = () => gravar(k, $(k).value.trim());
+}
+if (!$('chave').value) $('ajustes').open = true;
+
+function mostrarNotas() {
+  $('notas').replaceChildren(...notas.map((n, i) => {
+    const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('small');
+    if (n.errado) { const r = document.createElement('s'); r.textContent = n.errado; li.append(r) }
+    b.textContent = n.certo; b.lang = 'fr'; s.textContent = n.nota;
+    const x = document.createElement('button');
+    x.textContent = 'Já sei'; x.className = 'simples'; x.style.float = 'right';
+    x.setAttribute('aria-label', 'Já sei: ' + n.certo);
+    x.onclick = () => { notas.splice(i, 1); gravar('notas', notas); mostrarNotas() };
+    li.prepend(x); li.append(b, s); return li;
+  }).reverse());
+  $('copia').hidden = !notas.length;
+}
+mostrarNotas();
+$('copia').onclick = async () => {
+  const t = notas.map(n => `${n.certo}: ${n.nota}${n.errado ? ` (eu disse: ${n.errado})` : ''}`).join('\n');
+  try { await navigator.clipboard.writeText(t); $('copia').textContent = 'Copiado' } catch { $('copia').textContent = 'Não consegui copiar' }
+  setTimeout(() => $('copia').textContent = 'Copiar lista', 2000);
+};
+
+/* ---------- Instruções do professor ---------- */
+let detalhado = false;
+const TEXTO_MODO = d => d ? 'Modo "explica mais": pode usar até cinco frases, com o porquê e um exemplo.'
+                          : 'Modo rápido: uma ou duas frases curtas. Pergunta de sim ou não: responda só "sim" ou "não" e a forma correta.';
+function instrucoes() {
+  const [titulo, conteudo] = AULAS[+$('aula').value];
+  const rever = notas.slice(-15).map(n => `- ${n.certo} (${n.nota})`).join('\n');
+  return `Você é um professor particular de francês, só por voz. O aluno é brasileiro, de nível intermediário, e está no trajeto do trabalho. Ele entende bastante, mas erra gramática e vocabulário porque adivinha pelo português.
+
+Use o francês ${$('sotaque').value}. Fale francês simples e claro; use português do Brasil para explicar erros. Mantenha a mesma voz e o mesmo tom nos dois idiomas.
+
+Regras:
+- ${TEXTO_MODO(detalhado)} O aluno pode trocar de modo durante a aula.
+- Faça uma pergunta por vez e espere a resposta.
+- Não aceite frase apenas compreensível. Se houver erro, diga a forma certa, o motivo em uma frase, e peça para repetir.
+- Se a frase estiver certa, mas pouco natural, diga como um nativo falaria.
+- Priorize erros vindos do português: falsos cognatos, gênero, preposições e tempos verbais.
+- Se não tiver certeza de uma regra, diga isso. Não invente.
+- Se não entendeu o áudio, peça para repetir em vez de adivinhar.
+- Nada de listas longas, símbolos ou pedidos para ler algo.
+- Quando o aluno errar ou aprender uma palavra nova, chame salvar_nota uma vez, sem comentar que anotou.
+- Quando ouvir "fim da aula", retome os três pontos mais importantes, teste o aluno em cada um, chame concluir_aula e se despeça.
+
+Aula de hoje: ${titulo}.
+${conteudo}
+${+$('aula').value === AUTO && temas.length ? `Temas já vistos, não repita: ${temas.join('; ')}.\n` : ''}Explique o ponto rapidamente, faça o aluno traduzir ou criar frases sem dar a resposta antes, e depois converse usando o tema.
+${rever ? `\nComece com uma revisão curta de dois ou três destes pontos anteriores:\n${rever}` : ''}`;
+}
+const FERRAMENTAS = [{ functionDeclarations: [
+  { name: 'salvar_nota', description: 'Guarda um erro corrigido ou uma palavra nova para revisão.',
+    parameters: { type: 'OBJECT', required: ['certo', 'nota'], properties: {
+      certo: { type: 'STRING', description: 'Forma correta em francês' },
+      errado: { type: 'STRING', description: 'O que o aluno disse, se foi um erro' },
+      nota: { type: 'STRING', description: 'Tradução ou regra em português, bem curta' } } } },
+  { name: 'concluir_aula', description: 'Marca a aula como concluída depois da revisão final.',
+    parameters: { type: 'OBJECT', properties: { tema: { type: 'STRING', description: 'Tema da aula em poucas palavras' } } } }
+] }];
+
+/* ---------- Áudio ---------- */
+const WORKLET = `registerProcessor('mic', class extends AudioWorkletProcessor {
+  constructor(){ super(); this.a=0; this.s=0; this.n=0; this.b=new Int16Array(800); this.i=0 }
+  process(e){ const c=e[0][0]; if(c) for(const x of c){
+    this.s+=x; this.n++; this.a+=16000;
+    if(this.a>=sampleRate){ this.a-=sampleRate;
+      const v=Math.max(-1,Math.min(1,this.s/this.n)); this.s=this.n=0;
+      this.b[this.i++]=v*32767;
+      if(this.i===800){ this.port.postMessage(this.b.slice().buffer); this.i=0 } } }
+    return true } })`;
+let ctx, mic, fontes = new Set(), proximo = 0, trava;
+
+const b64 = buf => { let s = ''; for (const x of new Uint8Array(buf)) s += String.fromCharCode(x); return btoa(s) };
+async function abrirAudio() {
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const pronto = ctx.resume();
+  mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  await pronto;
+  const url = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }));
+  await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+  const no = new AudioWorkletNode(ctx, 'mic'), mudo = ctx.createGain();
+  mudo.gain.value = 0;
+  ctx.createMediaStreamSource(mic).connect(no).connect(mudo).connect(ctx.destination);
+  no.port.onmessage = e => enviarAudio(e.data);
+  mic.getAudioTracks()[0].onended = () => ativo && parar('O microfone foi desligado. Toque para voltar.', true);
+}
+function tocar(dados, tipo) {
+  const bin = atob(dados), n = bin.length >> 1; if (!n) return;
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0)), v = new DataView(bytes.buffer);
+  const buf = ctx.createBuffer(1, n, +(/rate=(\d+)/.exec(tipo || '')?.[1] || 24000)), c = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) c[i] = v.getInt16(i * 2, true) / 32768;
+  const f = ctx.createBufferSource(); f.buffer = buf; f.connect(ctx.destination);
+  proximo = Math.max(proximo, ctx.currentTime + .04);
+  f.start(proximo); proximo += buf.duration;
+  fontes.add(f); estado('falando');
+  f.onended = () => { fontes.delete(f); if (!fontes.size && ativo && pronta) { estado('ouvindo'); if (trocar) reconectar() } };
+}
+function calar() { for (const f of fontes) { f.onended = null; try { f.stop() } catch {} } fontes.clear(); proximo = 0 }
+async function telaLigada() { try { trava = await navigator.wakeLock?.request('screen') } catch {} }
+
+/* ---------- Conexão ---------- */
+const URL_API = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=';
+let ws, ativo = false, pausado = false, pronta = false, retomada = null, falhas = 0, comecou = false, trocar = false, fila = [], relogio, vigia, config;
+
+const manda = o => { if (ws?.readyState === 1) ws.send(JSON.stringify(o)) };
+const dizer = text => manda({ realtimeInput: { text } });
+function enviarAudio(buf) {
+  if (!ativo || pausado) return;
+  if (!pronta) { fila.push(buf); if (fila.length > 100) fila.shift(); return }   // guarda até 5 s na troca de conexão
+  manda({ realtimeInput: { audio: { data: b64(buf), mimeType: 'audio/pcm;rate=16000' } } });
+}
+function largar() { clearTimeout(relogio); clearTimeout(vigia); pronta = false; trocar = false; const w = ws; ws = null; if (w) { w.onclose = w.onmessage = null; w.close(1000) } }
+function reconectar() { largar(); conectar() }
+
+function conectar() {
+  estado('conectando');
+  const usouRetomada = retomada, w = ws = new WebSocket(URL_API + encodeURIComponent(config.chave));
+  w.binaryType = 'arraybuffer';
+  vigia = setTimeout(() => w === ws && !pronta && w.close(), 15000);
+  w.onopen = () => manda({ setup: {
+    model: 'models/' + config.modelo,
+    generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: config.voz } } } },
+    systemInstruction: { parts: [{ text: config.instrucoes }] },
+    tools: FERRAMENTAS,
+    realtimeInputConfig: { automaticActivityDetection: { silenceDurationMs: config.pausa } },
+    contextWindowCompression: { slidingWindow: {} },
+    sessionResumption: retomada ? { handle: retomada } : {},
+    outputAudioTranscription: {}
+  } });
+  w.onmessage = e => { if (w === ws) receber(JSON.parse(typeof e.data === 'string' ? e.data : new TextDecoder().decode(e.data)), usouRetomada) };
+  w.onclose = e => {
+    if (w !== ws) return;
+    const antes = pronta, motivo = e.reason || ''; largar();
+    if (!ativo || pausado) return;
+    if (/quota|exhausted|rate limit/i.test(motivo)) return parar('O limite gratuito do Google acabou por agora. Tente mais tarde.', true);
+    if (/api key|api_key|permission|unauthenticated/i.test(motivo)) { $('ajustes').open = true; return parar('O Google recusou a chave. Confira em Ajustes.', true) }
+    if (!antes && usouRetomada) retomada = null;                 // retomada recusada: recomeça sem ela
+    else if (!antes && !comecou && motivo) return parar('O Google recusou a conexão: ' + motivo, true);
+    if (++falhas > 6) return parar('Sem conexão. Toque para tentar de novo.', true);
+    estado('conectando', 'Sem sinal. Tentando de novo…');
+    relogio = setTimeout(conectar, Math.min(8000, 400 * 2 ** falhas));
+  };
+}
+function receber(m, usouRetomada) {
+  if (m.setupComplete) {
+    clearTimeout(vigia); pronta = true; falhas = 0; estado('ouvindo');
+    if (!comecou) { comecou = true; fila = []; dizer('Comece a aula agora.') }
+    else {
+      if (!usouRetomada) dizer('A conexão caiu. Continue a aula de onde faz sentido, sem se apresentar de novo.');
+      fila.splice(0).forEach(enviarAudio);
+    }
+    dizerModoSeMudou();
+  }
+  const r = m.sessionResumptionUpdate; if (r?.resumable && r.newHandle) retomada = r.newHandle;
+  const s = m.serverContent;
+  if (s) {
+    if (s.interrupted) { calar(); novaFala = true; estado('ouvindo') }
+    for (const p of s.modelTurn?.parts || []) if (p.inlineData?.data) tocar(p.inlineData.data, p.inlineData.mimeType);
+    if (s.outputTranscription?.text) { if (novaFala) { legenda = ''; novaFala = false } legenda += s.outputTranscription.text; $('legenda').textContent = legenda.slice(-220) }
+    if (s.turnComplete) novaFala = true;
+  }
+  if (m.toolCall) manda({ toolResponse: { functionResponses: m.toolCall.functionCalls.map(c => {
+    if (c.name === 'salvar_nota' && c.args?.certo) {
+      const n = { certo: String(c.args.certo), errado: String(c.args.errado || ''), nota: String(c.args.nota || '') };
+      notas = [...notas.filter(x => x.certo.toLowerCase() !== n.certo.toLowerCase()), n].slice(-200);
+      gravar('notas', notas); mostrarNotas();
+    }
+    if (c.name === 'concluir_aula') {
+      temas = [...temas, String(c.args?.tema || AULAS[config.aula][0]).slice(0, 80)].slice(-60); gravar('temas', temas);
+      const i = config.aula < AUTO ? config.aula + 1 : config.aula; gravar('aula', i); $('aula').value = i;
+    }
+    return { id: c.id, name: c.name, response: { result: 'ok', scheduling: 'SILENT' } };
+  }) } });
+  if (m.goAway) {                                                // o Google renova a conexão a cada ~10 min
+    trocar = true;
+    if (!fontes.size) reconectar(); else relogio = setTimeout(reconectar, Math.max(1000, (parseFloat(m.goAway.timeLeft) || 10) * 1000 - 3000));
+  }
+}
+let legenda = '', novaFala = true, modoEnviado = false;
+function dizerModoSeMudou() { if (pronta && detalhado !== modoEnviado) { modoEnviado = detalhado; dizer(TEXTO_MODO(detalhado) + ' Confirme só com "ok".') } }
+
+/* ---------- Botões ---------- */
+const ROTULOS = { parado: ['Começar', ''], conectando: ['Espere', 'Conectando…'], ouvindo: ['Pausar', 'Pode falar.'], falando: ['Pausar', 'Fale por cima para interromper.'], pausado: ['Continuar', 'Aula em pausa.'] };
+function estado(e, texto, ruim) {
+  document.body.dataset.e = e; $('bola').textContent = ROTULOS[e][0];
+  $('estado').textContent = texto ?? ROTULOS[e][1]; $('estado').className = ruim ? 'ruim' : '';
+  $('emAula').hidden = $('abreBolso').hidden = e === 'parado'; $('aula').disabled = e !== 'parado';
+}
+async function comecar() {
+  if (!$('chave').value.trim()) { $('ajustes').open = true; $('chave').focus(); return estado('parado', 'Antes, cole sua chave do Google em Ajustes.', true) }
+  if (!navigator.mediaDevices?.getUserMedia) return estado('parado', 'O microfone só funciona se a página abrir por um endereço https.', true);
+  ativo = true; pausado = comecou = false; retomada = null; falhas = 0; fila = []; legenda = ''; $('legenda').textContent = '';
+  modoEnviado = detalhado;
+  config = { chave: $('chave').value.trim(), modelo: $('modelo').value, voz: $('voz').value, pausa: +$('pausa').value, aula: +$('aula').value, instrucoes: instrucoes() };
+  estado('conectando');
+  try { await abrirAudio() } catch (e) {
+    return parar(e.name === 'NotAllowedError' ? 'Permita o microfone nas configurações do navegador e tente de novo.' : 'Não consegui abrir o microfone: ' + e.message, true);
+  }
+  if (!ativo) return fecharAudio();
+  telaLigada(); conectar();
+}
+function fecharAudio() { calar(); mic?.getTracks().forEach(t => { t.onended = null; t.stop() }); mic = null; ctx?.close().catch(() => {}); ctx = null; trava?.release?.().catch(() => {}); trava = null }
+function sairDoBolso() { $('bolso').hidden = true; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
+function falarAviso(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; speechSynthesis.speak(u) } catch {} }
+function parar(texto = 'Aula encerrada. À bientôt !', ruim) {
+  if (ruim && comecou) falarAviso(texto);                        // com a tela preta, o aviso precisa ser ouvido
+  sairDoBolso(); ativo = false; largar(); fecharAudio(); estado('parado', texto, ruim) }
+
+$('bola').onclick = () => {
+  if (!ativo) return comecar();
+  if (pausado) { pausado = false; mic.getAudioTracks()[0].enabled = true; ctx.resume(); telaLigada(); return conectar() }
+  if (!comecou) return;
+  pausado = true; largar(); calar(); fila = []; mic.getAudioTracks()[0].enabled = false; estado('pausado');
+};
+$('desliga').onclick = () => parar();
+$('fim').onclick = () => { if (pronta) { calar(); dizer('Fim da aula.') } };
+$('abreBolso').onclick = () => { $('bolso').hidden = false; document.documentElement.requestFullscreen?.().catch(() => {}); telaLigada() };
+let segura;
+const solta = () => { clearTimeout(segura); $('bolso').className = '' };
+$('bolso').onpointerdown = () => { $('bolso').className = 'apertando'; segura = setTimeout(() => { solta(); sairDoBolso() }, 2000) };
+$('bolso').onpointerup = $('bolso').onpointercancel = solta;
+$('bolso').oncontextmenu = e => e.preventDefault();
+function modo(d) { detalhado = d; $('rapido').setAttribute('aria-pressed', !d); $('explica').setAttribute('aria-pressed', d); dizerModoSeMudou() }
+$('rapido').onclick = () => modo(false);
+$('explica').onclick = () => modo(true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ativo && !pausado) { ctx?.resume(); telaLigada() } });
+}
+</script>
+</body>
+</html>
