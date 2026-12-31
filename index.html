@@ -50,6 +50,12 @@ body:not([data-e=parado]) .linha{margin:8px 0 0}
 #lousa{display:none}
 body:not([data-e=parado]) #lousa{display:block;position:relative;flex:1;min-height:0;overflow:hidden;margin-top:8px;background:#fbfcfa;border:7px solid #b9c0c6;border-radius:8px}
 #prof{position:absolute;right:50%;bottom:0;height:min(66%,300px);aspect-ratio:220/260;transform:translateX(50%);pointer-events:none;overflow:visible;transition:height .6s,right .6s,transform .6s}
+body:not([data-e=parado]) .linha button{font-size:15px;padding:6px 4px}
+#balao{position:absolute;left:14px;right:14px;top:12px;margin:auto;width:fit-content;max-width:min(94%,460px);padding:9px 16px 11px;background:#fff;color:#22304f;border:3px solid #22304f;border-radius:20px;font:600 23px/1.18 Quadro,"Segoe Print",cursive;text-align:center;overflow-wrap:break-word;opacity:0;transform:scale(.92);transform-origin:50% 100%;transition:opacity .18s,transform .18s;pointer-events:none}
+#balao.on{opacity:1;transform:none}
+#balao::before,#balao::after{content:"";position:absolute;left:50%;top:100%;border:solid transparent;border-top-color:#22304f;border-width:17px 11px 0;margin-left:-11px}
+#balao::after{border-top-color:#fff;border-width:12px 7.5px 0;margin-left:-7.5px;margin-top:-1px}
+#lousa.corrige #balao{display:none}
 #robo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #lousa.corrige #prof{height:var(--alt,150px);right:0;transform:none}
 #quadro{position:absolute;inset:0;overflow:auto;padding:14px 16px 112px;color:#1f3f9e;font:600 34px/1.35 Quadro,"Segoe Print","Bradley Hand",cursive}
@@ -87,11 +93,12 @@ body:not([data-e=parado]) #lousa{display:block;position:relative;flex:1;min-heig
       <p id="motivo"></p>
     </div>
     <svg id="riscos" aria-hidden="true"></svg>
-  </section><svg id="prof" viewBox="0 0 220 260" aria-hidden="true"></svg><canvas id="robo" aria-hidden="true"></canvas></div>
+  </section><svg id="prof" viewBox="0 0 220 260" aria-hidden="true"></svg><canvas id="robo" aria-hidden="true"></canvas><div id="balao" aria-hidden="true"><span></span></div></div>
 
   <div class="linha" role="group" aria-label="Tamanho das respostas">
     <button id="rapido" aria-pressed="true">Rápido</button>
     <button id="explica" aria-pressed="false">Explica mais</button>
+    <button id="balaoBt" aria-pressed="true">Balão</button>
   </div>
   <div class="linha" id="emAula" hidden>
     <button id="fim">Fechar aula</button>
@@ -115,7 +122,9 @@ body:not([data-e=parado]) #lousa{display:block;position:relative;flex:1;min-heig
     <label for="lingua">Explicações</label>
     <select id="lingua"><option value="mistura">Em português</option><option value="frances">Em francês simples (sem trocar de idioma)</option></select>
     <label for="voz">Voz</label>
-    <select id="voz"><option>Kore</option><option>Aoede</option><option>Puck</option><option>Charon</option></select>
+    <select id="voz"><optgroup label="Femininas"><option value="Leda">Leda: jovem</option><option value="Zephyr">Zephyr: alegre</option><option value="Laomedeia">Laomedeia: animada</option><option value="Achernar">Achernar: suave</option><option value="Aoede">Aoede: leve</option><option value="Kore">Kore: firme</option></optgroup><optgroup label="Masculinas"><option value="Puck">Puck: animado</option><option value="Charon">Charon: calmo</option></optgroup></select>
+    <label for="jeito">Jeito de falar</label>
+    <select id="jeito"><option value="fofo">Fofinho e jovial</option><option value="normal">Neutro</option></select>
     <label for="figura">Personagem</label>
     <select id="figura"><option value="robo">Robô</option><option value="auto">Margot ou Émile, conforme a voz</option><option value="margot">Margot</option><option value="emile">Émile</option><option value="nenhum">Sem personagem</option></select>
     <label for="pausa">Quanto esperar quando você faz uma pausa</label>
@@ -158,7 +167,7 @@ let notas = ler('notas', []), temas = ler('temas', []);
 AULAS.forEach(([t], i) => $('aula').add(new Option(`${i + 1}. ${t}`, i)));
 $('aula').value = Math.min(ler('aula', 0), AULAS.length - 1);
 $('aula').onchange = () => gravar('aula', +$('aula').value);
-const padrao = { chave: '', sotaque: 'do Quebec', lingua: 'mistura', voz: 'Kore', figura: 'robo', pausa: '900', modelo: 'gemini-live-1' };
+const padrao = { chave: '', sotaque: 'do Quebec', lingua: 'mistura', voz: 'Leda', jeito: 'fofo', figura: 'robo', pausa: '900', modelo: 'gemini-live-1' };
 for (const k in padrao) {
   $(k).value = ler(k, padrao[k]);
   if ($(k).tagName === 'SELECT' && $(k).selectedIndex < 0) $(k).value = padrao[k];
@@ -206,6 +215,7 @@ Pronúncia, regra mais importante:
 - Não misture os dois idiomas na mesma frase. Termine a frase em português, faça uma pausa curta e só então diga o exemplo francês, sozinho e completo. Faça outra pausa antes de voltar ao português.
 - Evite citar uma palavra francesa solta no meio do português. Diga uma expressão francesa inteira, separada.
 - Se o aluno disser "pronúncia", repita a última frase francesa devagar, com sotaque nativo.
+${$('jeito').value === 'fofo' ? '\nJeito de falar: voz jovial, leve, doce e sorridente, com entonação alegre e carinhosa, como uma professora jovem e simpática. Sem exagero, sem gritinhos e sem infantilizar o aluno. Ao corrigir, continue gentil, mas clara. A dicção francesa vem sempre em primeiro lugar.\n' : ''}
 
 Regras:
 - ${TEXTO_MODO(detalhado)} O aluno pode trocar de modo durante a aula.
@@ -377,6 +387,21 @@ function riscar(semAnimar) {
 }
 addEventListener('resize', () => { if (q?.marcaA) { riscar(true); ajustarProf() } });
 
+/* ---------- Balão de fala: as palavras entram no ritmo da voz ---------- */
+let comBalao = ler('balao', true), B = { t: [], fim: 0, pagina: '', nova: true };
+function limparBalao(some) { B.t.forEach(clearTimeout); B.t = []; B.fim = 0; B.nova = true; if (some) { B.pagina = ''; $('balao').className = '' } }
+function falarNoBalao(txt) {
+  const agora = ctx?.currentTime || 0, ini = Math.max(agora, B.fim), pal = txt.match(/\s*\S+|\s+$/g) || [];
+  const dur = Math.min(Math.max(proximo - .15 - ini, 0) || txt.length / 14, txt.length / 9); B.fim = ini + dur;
+  let n = 0;
+  for (const w of pal) { const em = ini + dur * n / txt.length; n += w.length; B.t.push(setTimeout(() => {
+    // frase nova depois de ponto, ou balão cheio: vira a página
+    if (B.nova || /[.!?…]["»]?\s*$/.test(B.pagina) && B.pagina.length > 34 || B.pagina.length + w.length > 92 && /^\s/.test(w)) { B.pagina = ''; B.nova = false }
+    B.pagina += w; $('balao').firstChild.textContent = B.pagina.trim(); $('balao').className = comBalao && B.pagina.trim() ? 'on' : '';
+  }, Math.max(0, (em - agora) * 1000))) }
+}
+function ligarBalao(v) { comBalao = v; gravar('balao', v); $('balaoBt').setAttribute('aria-pressed', v); $('balao').className = v && ativo && B.pagina.trim() ? 'on' : '' }
+
 /* ---------- Personagem ---------- */
 const FIGURAS = {
   margot: { pele: '#f0bd98', sombra: '#dc9f78', cabelo: '#5a2a1e', roupa: '#e0a526', roupa2: '#c78c14', lenco: '#c8323c', cilios: true,
@@ -390,7 +415,7 @@ const FIGURAS = {
 const parado = matchMedia('(prefers-reduced-motion:reduce)');
 let P = null, quadroAnim = 0;
 function montarProf() {
-  const f = $('figura').value, nome = f === 'auto' ? (/Kore|Aoede/.test(config.voz) ? 'margot' : 'emile') : f, F = FIGURAS[nome];
+  const f = $('figura').value, nome = f === 'auto' ? (!/Puck|Charon/.test(config.voz) ? 'margot' : 'emile') : f, F = FIGURAS[nome];
   $('prof').replaceChildren(); P = R = null; cancelAnimationFrame(quadroAnim); $('robo').width = 1;
   if (f === 'robo') return ROBO.carregar().then(() => { if (!ativo) return;
     P = { robo: true, alvo: null, antes: 0, boca: 0 };
@@ -442,7 +467,7 @@ const CARAS = {
   pensando:    { f: 'bloco', w: 36, h: 46, esc: [1, .82], inc: 6, olhar: [10, -11], vira: .7 },
   dormindo:    { f: 'linha', inc: -5, baixa: 12 }
 };
-const POSES = { solto: [112, 98], cintura: [140, 52], explica: [122, 222] };
+const POSES = { solto: [112, 98], cintura: [140, 52], explica: [118, 256] };
 const ROBO = { pecas: null, async carregar() {
   if (this.pecas) return; const o = {};
   await Promise.all(Object.entries(PARTES).map(async ([k, p]) => { const i = new Image(); i.src = p.src; await i.decode(); o[k] = { ...p, img: i } }));
@@ -557,7 +582,7 @@ function animarRobo(t, dt, vol) {
     else {
       g.rotate(rad(189.8));
       if (mao === 'bastao') { const L = Math.max(60, bastao - 122); for (const [l, cor, al] of [[13, CIANO, .22], [8, '#23262b', 1], [5, '#19d6e8', 1], [2, '#e6feff', 1]]) { g.globalAlpha = al; g.strokeStyle = cor; g.lineWidth = l; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6); g.lineTo(0, -L); g.stroke() } g.globalAlpha = 1; g.fillStyle = '#23262b'; g.beginPath(); g.arc(0, -L, 8.5, 0, 7); g.fill(); g.fillStyle = '#ff7a6b'; g.beginPath(); g.arc(0, -L, 6.5, 0, 7); g.fill() }
-      g.scale(.82, .82); const m = mao === 'aponta' ? 'aponta' : 'punho', [mx, my] = m === 'aponta' ? [808, 846] : [708, 938];
+      g.scale(-.82, .82); const m = mao === 'aponta' ? 'aponta' : 'punho', [mx, my] = m === 'aponta' ? [808, 846] : [708, 938];
       if (m === 'punho') g.rotate(rad(-14)); else g.rotate(rad(-22)); g.translate(-mx, -my); peca(m) }
     g.restore(); peca('ante'); g.restore() };
   const maoDe = (p, ang) => p === 'cintura' ? 'punho' : ang > 165 ? 'aponta' : 'relaxa';
@@ -683,6 +708,7 @@ function conectar() {
     if (!ativo || pausado) return;
     if (/quota|exhausted|rate limit/i.test(motivo)) return parar('O limite gratuito do Google acabou por agora. Tente mais tarde.', true);
     if (/api key|api_key|permission|unauthenticated/i.test(motivo)) { $('ajustes').open = true; return parar('O Google recusou a chave. Confira em Ajustes.', true) }
+    if (!antes && /voice/i.test(motivo) && config.voz !== 'Kore') { config.voz = 'Kore'; return conectar() }   // voz não aceita: usa a padrão
     if (!antes && usouRetomada) retomada = null;                 // retomada recusada: recomeça sem ela
     else if (!antes && !comecou && motivo) return parar('O Google recusou a conexão: ' + motivo, true);
     if (++falhas > 6) return parar('Sem conexão. Toque para tentar de novo.', true);
@@ -703,17 +729,19 @@ function receber(m, usouRetomada) {
   const r = m.sessionResumptionUpdate; if (r?.resumable && r.newHandle) retomada = r.newHandle;
   const s = m.serverContent;
   if (s && !pausado) {
-    if (s.interrupted) { calar(); estado('ouvindo'); if (q?.falou) { passo(2); q.fim = true } }
+    if (s.interrupted) { calar(); limparBalao(); estado('ouvindo'); if (q?.falou) { passo(2); q.fim = true } }
     for (const p of s.modelTurn?.parts || []) if (p.inlineData?.data) {
       if (q?.fim) { const velho = q; if (!velho.saindo) { velho.saindo = true; noAudio(velho, inicioFala(), apagar) } }     // o professor seguiu adiante
       else if (q && !q.falou) { q.falou = true; noAudio(q, inicioFala(), () => passo(1)); noAudio(q, inicioFala() + 9, () => passo(2)) }
       tocar(p.inlineData.data, p.inlineData.mimeType);
     }
+    if (s.outputTranscription?.text) falarNoBalao(s.outputTranscription.text);
     if (s.outputTranscription?.text && R) reagirFala(s.outputTranscription.text, proximo - .8);
     if (s.outputTranscription?.text && q && !q.fim && !q.achou) {
       q.texto += s.outputTranscription.text; const dito = limpo(q.texto);
       if (q.pistas.some(x => dito.includes(x))) { q.achou = true; noAudio(q, Math.max(proximo - 1, 0), () => passo(2)) }                  // ele está dizendo a forma certa
     }
+    if (s.turnComplete) { const b = B; b.t.push(setTimeout(() => b.nova = true, Math.max(0, (Math.max(b.fim, proximo) - ctx.currentTime) * 1000 + 60))) }
     if (s.turnComplete && q?.falou && !q.fim) { q.fim = true; noAudio(q, proximo - .8, () => passo(2)) }
   }
   if (m.toolCall) manda({ toolResponse: { functionResponses: m.toolCall.functionCalls.map(c => {
@@ -751,7 +779,7 @@ async function comecar() {
   if (!$('chave').value.trim()) { $('ajustes').open = true; $('chave').focus(); return estado('parado', 'Antes, cole sua chave do Google em Ajustes.', true) }
   if (!navigator.mediaDevices?.getUserMedia) return estado('parado', 'O microfone só funciona se a página abrir por um endereço https.', true);
   ativo = true; pausado = comecou = false; retomada = null; falhas = 0; fila = []; apagar(); document.fonts?.load('600 34px Quadro').catch(() => {});
-  modoEnviado = detalhado; errosHoje = [];
+  modoEnviado = detalhado; errosHoje = []; limparBalao(true);
   config = { chave: $('chave').value.trim(), modelo: $('modelo').value, voz: $('voz').value, pausa: +$('pausa').value, aula: +$('aula').value, instrucoes: instrucoes() };
   estado('conectando');
   try { await abrirAudio() } catch (e) {
@@ -772,7 +800,7 @@ $('bola').onclick = () => {
   if (!ativo) return comecar();
   if (pausado) { pausado = false; clearTimeout(espera); mic.getAudioTracks()[0].enabled = true; ctx.resume(); telaLigada(); return pronta ? estado('ouvindo') : conectar() }
   if (!comecou) return;
-  pausado = true; if (!pronta) largar(); espera = setTimeout(largar, 90000); calar(); if (q?.falou) { passo(2); q.fim = true } fila = []; mic.getAudioTracks()[0].enabled = false; estado('pausado');
+  pausado = true; if (!pronta) largar(); espera = setTimeout(largar, 90000); calar(); limparBalao(); if (q?.falou) { passo(2); q.fim = true } fila = []; mic.getAudioTracks()[0].enabled = false; estado('pausado');
 };
 $('desliga').onclick = () => parar();
 $('fim').onclick = () => { if (pronta) { calar(); dizer('Fim da aula.' + (errosHoje.length ? ' Erros de hoje: ' + errosHoje.slice(-8).join('; ') : '')) } };
@@ -782,6 +810,7 @@ const solta = () => { clearTimeout(segura); $('bolso').className = '' };
 $('bolso').onpointerdown = () => { $('bolso').className = 'apertando'; segura = setTimeout(() => { solta(); sairDoBolso() }, 2000) };
 $('bolso').onpointerup = $('bolso').onpointercancel = solta;
 $('bolso').oncontextmenu = e => e.preventDefault();
+$('balaoBt').onclick = () => ligarBalao(!comBalao); ligarBalao(comBalao);
 function modo(d) { detalhado = d; $('rapido').setAttribute('aria-pressed', !d); $('explica').setAttribute('aria-pressed', d); dizerModoSeMudou() }
 $('rapido').onclick = () => modo(false);
 $('explica').onclick = () => modo(true);
